@@ -23,18 +23,6 @@ export async function POST(request: Request) {
       { status: 200 }
   );
   } catch (error) {
-    console.error("Login error:", error);
-   if (error instanceof ZodError) {
-      return NextResponse.json(
-        { message: "Invalid input", errors: error.flatten() },
-        { status: 400 }
-      );
-    }
-
-    const message =
-      error instanceof Error ? error.message : "Login failed";
-    const status = message === "Invalid credentials" ? 401 : 400;
-
-    return NextResponse.json({ message }, { status });
+   return NextResponse.json({ message: 'Login failed', error: String(error) }, { status: 400 });
   }
 }

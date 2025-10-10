@@ -1,3 +1,4 @@
+//components/ui/Input.tsx
 "use client";
 
 import { useState } from "react";
@@ -6,11 +7,15 @@ import { Eye, EyeOff } from "lucide-react";
 export default function Input({
   type,
   placeholder,
+  value,
+  onChange,
   icon,
   error,
 }: {
   type: string;
   placeholder: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   icon?: React.ReactNode;
   error?: string;
 }) {
@@ -35,6 +40,8 @@ export default function Input({
         <input
           type={inputType}
           placeholder={placeholder}
+          value={value}           
+          onChange={onChange}  
           className="flex-1 min-w-0 bg-transparent outline-none text-gray-900 dark:text-gray-500 placeholder-gray-900 text-sm sm:text-base"
         />
 

@@ -21,13 +21,15 @@ export async function POST(request: Request) {
       }
     }, { status: 201 });
   } catch (error) {
-    console.error("Registration error:", error);
-
-    if (error instanceof ZodError) {
+   if (error instanceof ZodError) {
       return NextResponse.json(
-        { message:"Invalid input", errors: error.flatten() },
+        { message: "Validation failed", errors: error.issues },
         { status: 400 }
       );
     }
+    return NextResponse.json(
+      { message: "Registration failed", error: String(error) },
+      { status: 400 }
+    );
   }
 }
