@@ -42,7 +42,7 @@ export default function Input({
           placeholder={placeholder}
           value={value}           
           onChange={onChange}  
-          className="flex-1 min-w-0 bg-transparent outline-none text-gray-900 dark:text-gray-500 placeholder-gray-900 text-sm sm:text-base"
+          className="flex-1 min-w-0 bg-transparent outline-none text-gray-500 dark:text-gray-500 placeholder-gray-900 text-sm sm:text-base"
         />
 
         {isPassword && (

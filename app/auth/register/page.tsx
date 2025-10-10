@@ -30,7 +30,7 @@ export default function RegisterPage() {
     <main className="flex items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-gray-950 dark:to-gray-900 px-6 py-12">
       <div className="w-full max-w-md bg-white/70 dark:bg-gray-800/80 backdrop-blur-lg rounded-2xl shadow-xl p-8 space-y-6 border border-gray-100 dark:border-gray-700 transition-all duration-300">
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-extrabold text-gray-800 dark:text-gray-200">
             Create an Account
           </h1>
         </div>
@@ -60,7 +60,7 @@ export default function RegisterPage() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full py-3 text-lg font-semibold rounded-xl shadow-md hover:shadow-lg bg-sky-600 hover:bg-sky-500 text-white transition-all duration-300 !bg-sky-600"
+            className="w-full py-3 text-lg font-semibold rounded-xl shadow-md hover:shadow-lg hover:bg-sky-500 text-white transition-all duration-300 !bg-sky-600"
           >
             {loading ? "Registering..." : "Register"}
           </Button>
