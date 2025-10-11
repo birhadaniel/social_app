@@ -2,11 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Sidebar from "@/components/ui/Sidebar";
-import BottomNav from "@/components/ui/BottomNav";
 import Navbar from "@/components/ui/Navbar";
 import FeedTabs from "@/components/feed/FeedTabs";
 import PostCard from "@/components/feed/PostCard";
 import PostModal from "@/components/feed/PostModel";
+import BottomNav from "@/components/ui/BottomNav";
 
 interface User {
   id: number;
@@ -32,7 +32,6 @@ export default function FeedPage() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
 
-  // Fetch posts from feed API
   useEffect(() => {
     const fetchPosts = async () => {
       const token = localStorage.getItem("token");
@@ -56,7 +55,7 @@ export default function FeedPage() {
             ...p,
             user: {
               ...p.user,
-              profilePicture: p.user.profilePicture ?? undefined, // avoid null
+              profilePicture: p.user.profilePicture ?? undefined,
             },
           }))
         );
@@ -70,47 +69,49 @@ export default function FeedPage() {
     fetchPosts();
   }, []);
 
-  // Create new post
   const handlePost = async (content: string, mediaUrls?: string[]) => {
-  const token = localStorage.getItem("token");
-  if (!token) return;
+    const token = localStorage.getItem("token");
+    if (!token) return;
 
-  try {
-    const response = await fetch("/api/posts", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        content,
-        mediaUrls: mediaUrls || [],
-      }),
-    });
+    try {
+      const response = await fetch("/api/posts", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          content,
+          mediaUrls: mediaUrls || [],
+        }),
+      });
 
-    if (!response.ok) throw new Error("Failed to create post");
-
-    const data = await response.json();
-    setPosts((prev) => [data.post, ...prev]); // prepend new post
-  } catch (err) {
-    console.error(err);
-  }
-};
+      if (!response.ok) throw new Error("Failed to create post");
+      const data = await response.json();
+      setPosts((prev) => [data.post, ...prev]);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const filteredPosts =
-    activeTab === "following"
-      ? posts.filter((post) => post.following)
-      : posts;
+    activeTab === "following" ? posts.filter((p) => p.following) : posts;
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen">
-      <Sidebar onCompose={() => setShowModal(true)} />
+    <div className="bg-gray-100 min-h-screen text-gray-900">
+      {/* Navbar */}
+      <Navbar onCompose={() => setShowModal(true)} />
 
-      <main className="sm:ml-60 flex justify-center">
-        <div className="w-full max-w-2xl px-2 pt-6 pb-20">
-          <Navbar onCompose={() => setShowModal(true)} />
+      {/* Layout */}
+      <div className="flex justify-center gap-6 pt-6 px-4">
+        {/* Left Sidebar */}
+        <aside className="hidden lg:block w-64">
+          <Sidebar onCompose={() => setShowModal(true)} />
+        </aside>
 
-          <div className="sticky top-0 z-40 bg-gray-50 dark:bg-gray-950 pt-2 pb-3 border-b border-gray-200 dark:border-gray-800">
+        {/* Main Feed */}
+        <main className="flex-1 max-w-2xl">
+          <div className="sticky top-0 z-30 bg-gray-100 pb-3 border-b border-gray-200">
             <FeedTabs activeTab={activeTab} setActiveTab={setActiveTab} />
           </div>
 
@@ -123,15 +124,64 @@ export default function FeedPage() {
               ))}
             </div>
           ) : (
-            <p className="text-center text-gray-500 mt-4">
-              No posts to show here
-            </p>
+            <p className="text-center text-gray-500 mt-6">No posts to show</p>
           )}
-        </div>
-      </main>
+        </main>
 
-      <BottomNav />
+        {/* Right Sidebar */}
+        <aside className="hidden xl:block w-72 space-y-6">
+          {/* Who to Follow */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+            <h2 className="font-semibold text-gray-900 mb-3">Who to follow</h2>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <img
+                    src="/default-avatar.png"
+                    className="w-8 h-8 rounded-full border"
+                    alt="Alex Thompson"
+                  />
+                  <div>
+                    <p className="text-sm font-medium text-gray-800">
+                      Alex Thompson
+                    </p>
+                    <p className="text-xs text-gray-500">@alex</p>
+                  </div>
+                </div>
+                <button className="text-sm font-semibold text-sky-600 hover:underline">
+                  Follow
+                </button>
+              </div>
 
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <img
+                    src="/default-avatar.png"
+                    className="w-8 h-8 rounded-full border"
+                    alt="Maria"
+                  />
+                  <div>
+                    <p className="text-sm font-medium text-gray-800">
+                      Maria 
+                    </p>
+                    <p className="text-xs text-gray-500">@maria</p>
+                  </div>
+                </div>
+                <button className="text-sm font-semibold text-sky-600 hover:underline">
+                  Follow
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* Bottom Nav (mobile) */}
+      <div className="lg:hidden">
+        <BottomNav />
+      </div>
+
+      {/* Post Modal */}
       {showModal && (
         <PostModal onClose={() => setShowModal(false)} onPost={handlePost} />
       )}

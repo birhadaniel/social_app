@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
+import { X, Image as ImageIcon, Smile } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 interface PostModalProps {
@@ -18,28 +18,60 @@ export default function PostModal({ onClose, onPost }: PostModalProps) {
     onPost(content, mediaUrls);
     setContent("");
     setMediaUrls([]);
+    onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 w-full max-w-md relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg relative p-6">
+        {/* Close Button */}
         <button
-          className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 dark:hover:text-white"
           onClick={onClose}
+          className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 transition"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Create Post</h2>
-        <textarea
-          placeholder="What's on your mind?"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          className="w-full p-3 border rounded-lg bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-sky-500 text-gray-900 dark:text-gray-200"
-        />
+        {/* Header */}
+        <h2 className="text-xl font-bold text-gray-900 mb-4">
+          Create Post
+        </h2>
 
-        <div className="flex justify-end mt-4 gap-2">
-          <Button onClick={handleSubmit} className="bg-sky-600 hover:bg-sky-500 text-white">
+        {/* Content area */}
+        <div className="flex items-start gap-3">
+          {/* Avatar */}
+          <img
+            src="/default-avatar.png"
+            alt="User Avatar"
+            className="w-10 h-10 rounded-full object-cover border"
+          />
+
+          {/* Input area */}
+          <div className="flex-1">
+            <textarea
+              placeholder="What's on your mind?"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              className="w-full min-h-[100px] resize-none border-0 bg-transparent text-gray-900  placeholder-gray-400 focus:outline-none text-[15px]"
+            />
+          </div>
+        </div>
+
+        {/* Media upload / feeling icons */}
+        <div className="flex items-center justify-between mt-4 border-t border-gray-200 pt-3">
+          <div className="flex items-center gap-4 text-gray-500">
+            <button className="hover:text-sky-600 transition" title="Add Photo">
+              <ImageIcon className="w-5 h-5" />
+            </button>
+            <button className="hover:text-yellow-500 transition" title="Add Feeling">
+              <Smile className="w-5 h-5" />
+            </button>
+          </div>
+
+          <Button
+            onClick={handleSubmit}
+            className="!bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-full px-5 py-2"
+          >
             Post
           </Button>
         </div>

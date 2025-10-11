@@ -20,7 +20,7 @@ export default function Sidebar({ onCompose }: Props) {
   ];
 
   return (
-    <aside className="hidden sm:flex flex-col w-60 h-screen fixed left-0 top-0 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 py-6">
+    <aside className="sm:flex flex-col w-60 h-screen fixed left-0 top-0 border-r dark:border-gray-800 bg-white px-4 py-6">
       <Link
         href="/feed"
         className="text-2xl font-bold text-sky-500 mb-6 focus:outline-none"
