@@ -29,7 +29,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md bg-white/70 dark:bg-gray-800/80 backdrop-blur-lg rounded-2xl shadow-xl p-8 space-y-6 border border-gray-100 dark:border-gray-700 transition-all duration-300">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-extrabold text-gray-800 dark:text-white">
-             Login
+             Welcome Back
           </h1>
         </div>
 

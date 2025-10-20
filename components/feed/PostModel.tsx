@@ -52,7 +52,7 @@ export default function PostModal({ onClose, onPost }: PostModalProps) {
               placeholder="What's on your mind?"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full min-h-[100px] resize-none border-0 bg-transparent text-gray-900  placeholder-gray-400 focus:outline-none text-[15px]"
+              className="w-full min-h-[100px] resize-none border-1 border-gray-200 bg-transparent text-gray-900  placeholder-gray-400 focus:outline-none text-[15px] p-3"
             />
           </div>
         </div>

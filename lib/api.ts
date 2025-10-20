@@ -1,8 +1,10 @@
 // lib/api.ts
 
 const API_URL = '/api';
-const getToken = () => localStorage.getItem('token');
-
+const getToken = () => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("token");
+};
 export async function apiFetch(
   url: string,
   options: RequestInit = {}
@@ -56,3 +58,10 @@ export async function apiLogin(data:{email: string; password: string }) {
 export function apiLogout() {
   localStorage.removeItem("token");
 }
+
+export const updateUser = async (userId: number, data: { name?: string; bio?: string})=> {
+  return apiFetch(`/users/${userId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+};

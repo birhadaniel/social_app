@@ -4,9 +4,9 @@ import { verifyToken } from "@/lib/auth"; // make sure you have this helper
 import { createErrorResponse, createSuccessResponse } from "@/lib/apiResponse";
 
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const userId = parseInt(id);
     if (isNaN(userId)) return createErrorResponse('Invalid user ID', 400);
 
@@ -40,8 +40,10 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     if (isNaN(userId)) return createErrorResponse('Invalid user ID', 400);
 
     const token = request.headers.get('authorization')?.split(' ')[1];
-    if (!token) return createErrorResponse('Unauthorized', 401);
-
+    if (!token) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+    
     const decoded = verifyToken(token);
     if (decoded.userId !== userId) return createErrorResponse('Forbidden', 403);
 
@@ -49,6 +51,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: {
+        name: body.name,
         bio: body.bio,
         profilePicture: body.profilePicture,
         notificationPreferences: body.notificationPreferences,

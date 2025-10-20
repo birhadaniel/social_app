@@ -10,8 +10,9 @@ import {
   LogOut,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import Image from "next/image";
 
 type MenuItem = {
   href?: string;
@@ -26,10 +27,22 @@ type Props = {
 
 export default function Navbar({ onCompose }: Props) {
   const [open, setOpen] = useState(false);
+  const [avatarOpen, setAvatarOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const { userId } = useAuth();
+  const { userId, logoutUser}= useAuth();
+  const avatarRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() =>{
+    const handleClickOutSide =  (e:MouseEvent) => {
+      if (avatarRef.current && !avatarRef.current.contains(e.target as Node)){
+        setAvatarOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutSide);
+    return () => document.removeEventListener("mousedown",  handleClickOutSide);
+  }, []);
 
-  // Menu items with icons 
+
   const menuItems: MenuItem[] = [
     { href: "/feed", label: "Home", icon: Home },
     { href: "/search", label: "Explore", icon: Search },
@@ -56,7 +69,7 @@ export default function Navbar({ onCompose }: Props) {
       </Link>
       <form
         onSubmit={handleSearch}
-        className="flex items-center bg-gray-100 rounded-full px-3 py-1 mx-3 flex-1 max-w-[180px]"
+        className="flex items-center bg-gray-100 rounded-full px-3 py-2 mx-3 flex-1 max-w-[300px]"
       >
         <Search className="w-4 h-4 text-gray-500 mr-2" />
         <input
@@ -68,22 +81,70 @@ export default function Navbar({ onCompose }: Props) {
         />
       </form>
 
-      <div className="flex items-center gap-4" >
-        <Link href="/messages" className="text-gray-700 hover:text-sky-600">
-          <Mail className="w-4 h-4" />
-        </Link>
-        <Link href="/notifications" className="text-gray-700 hover:text-sky-600">
-          <Bell className="w-4 h-4" />
-        </Link>
-        <Link href={userId ? `/profile/${userId}` : "/auth/login"} className="text-gray-700 hover:text-sky-600">
-          <User className="w-4 h-4" />
-        </Link>
+      <div className="flex items-center gap-3" >
+        {userId && (
+           <div className="relative" ref={avatarRef} >
+              <button
+                onClick={() => setAvatarOpen(!avatarOpen)}
+                className="relative w-8 h-8 rounded-full overflow-hidden border border-gray-300 focus:outline-none"
+
+              >
+              <Image
+                src={ "/default-avatar.png"}
+                alt="User avatar"
+                fill
+                className="object-cover"
+              />
+              </button>
+              {avatarOpen && (
+              <div className="absolute right-0 mt-2 w-44 bg-white shadow-lg border border-gray-200 rounded-xl z-50">
+                <ul className="flex flex-col text-gray-700">
+                  <li>
+                    <Link
+                      href={`/profile/${userId}`}
+                      className="flex items-center px-4 py-2 hover:bg-gray-100 transition-colors"
+                      onClick={() => setAvatarOpen(false)}
+                    >
+                      <User className="w-4 h-4 mr-2" />
+                      Profile
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        onCompose?.();
+                        setAvatarOpen(false);
+                      }}
+                      className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left transition-colors"
+                    >
+                      <PlusCircle className="w-4 h-4 mr-2" />
+                      Create Post
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        logoutUser?.();
+                        setAvatarOpen(false);
+                      }}
+                      className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left text-red-500 transition-colors"
+                    >
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Logout
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            )}
+           </div>
+        )}
+
         {/* Hamburger */}
         <button
           onClick={() => setOpen(!open)}
           className="p-2 rounded-md hover:!bg-gray-100 transition-colors"
           aria-expanded={open}
-         aria-label="Toggle menu"
+          aria-label="Toggle menu"
         >
           <Menu className="w-6 h-6 text-gray-700" />
         </button>
