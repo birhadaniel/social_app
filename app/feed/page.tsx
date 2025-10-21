@@ -34,13 +34,12 @@ export default function FeedPage() {
 
   useEffect(() => {
     const fetchPosts = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
       try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          setLoading(false);
+          return;
+        }
         const res = await fetch("/api/posts/feed?limit=10", {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -48,19 +47,20 @@ export default function FeedPage() {
           },
         });
 
-        if (!res.ok) throw new Error("Failed to fetch posts");
-        const data = await res.json();
-        setPosts(
-          data.posts.map((p: any) => ({
-            ...p,
-            user: {
-              ...p.user,
-              profilePicture: p.user.profilePicture ?? undefined,
-            },
-          }))
-        );
+        if (!res.ok){
+           const data = await res.json();
+          if (data.success && data.data) {
+            setPosts(data.data.posts || []);
+          } else {
+            setPosts([]);
+          }
+        }else{
+          console.error("Failed to fetch posts", res.status);
+          setPosts([]);
+        }
       } catch (err) {
-        console.error(err);
+         console.error("Failed to fetch posts", err);
+        setPosts([]);
       } finally {
         setLoading(false);
       }
@@ -69,11 +69,15 @@ export default function FeedPage() {
     fetchPosts();
   }, []);
 
-  const handlePost = async (content: string, mediaUrls?: string[]) => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
+  const handlePost = async (newPost: { content: string; mediaUrls?: string[] }) => {
+    
     try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+         console.error('No token found');
+        return;
+      }
+        
       const response = await fetch("/api/posts", {
         method: "POST",
         headers: {
@@ -81,35 +85,51 @@ export default function FeedPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          content,
-          mediaUrls: mediaUrls || [],
+         content: newPost.content,
+         mediaUrls: newPost.mediaUrls?? [],
         }),
       });
 
-      if (!response.ok) throw new Error("Failed to create post");
-      const data = await response.json();
-      setPosts((prev) => [data.post, ...prev]);
+      if (response.ok){
+        const data = await response.json();
+        if (data.success && data.data) {
+          const refreshResponse = await fetch("/api/posts/feed?limit=10", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          });
+          
+          if (refreshResponse.ok) {
+            const refreshData = await refreshResponse.json();
+            if (refreshData.success && refreshData.data) {
+              setPosts(refreshData.data.posts || []);
+            }
+          }
+        }
+      } else{
+         console.error('Failed to create post:', response.status);
+      } 
     } catch (err) {
-      console.error(err);
+      console.error('Error creating post:', err);
     }
   };
 
   const filteredPosts =
-    activeTab === "following" ? posts.filter((p) => p.following) : posts;
+    activeTab === "following" 
+     ? posts.filter((p) => p.following === true) 
+     : posts;
 
   return (
     <div className="bg-gray-100 min-h-screen text-gray-900">
       {/* Navbar */}
       <Navbar onCompose={() => setShowModal(true)} />
 
-      {/* Layout */}
       <div className="flex justify-center gap-6 pt-6 px-4">
-        {/* Left Sidebar */}
-        <aside className="hidden lg:block w-64">
+        <aside className="lg:block w-64">
           <Sidebar onCompose={() => setShowModal(true)} />
         </aside>
 
-        {/* Main Feed */}
         <main className="flex-1 max-w-2xl">
           <div className="sticky top-0 z-30 bg-gray-100 pb-3 border-b border-gray-200">
             <FeedTabs activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -127,61 +147,11 @@ export default function FeedPage() {
             <p className="text-center text-gray-500 mt-6">No posts to show</p>
           )}
         </main>
-
-        {/* Right Sidebar */}
-        <aside className="hidden xl:block w-72 space-y-6">
-          {/* Who to Follow */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
-            <h2 className="font-semibold text-gray-900 mb-3">Who to follow</h2>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <img
-                    src="/default-avatar.png"
-                    className="w-8 h-8 rounded-full border"
-                    alt="Alex Thompson"
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Alex Thompson
-                    </p>
-                    <p className="text-xs text-gray-500">@alex</p>
-                  </div>
-                </div>
-                <button className="text-sm font-semibold text-sky-600 hover:underline">
-                  Follow
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <img
-                    src="/default-avatar.png"
-                    className="w-8 h-8 rounded-full border"
-                    alt="Maria"
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Maria 
-                    </p>
-                    <p className="text-xs text-gray-500">@maria</p>
-                  </div>
-                </div>
-                <button className="text-sm font-semibold text-sky-600 hover:underline">
-                  Follow
-                </button>
-              </div>
-            </div>
-          </div>
-        </aside>
       </div>
 
-      {/* Bottom Nav (mobile) */}
       <div className="lg:hidden">
         <BottomNav />
       </div>
-
-      {/* Post Modal */}
       {showModal && (
         <PostModal onClose={() => setShowModal(false)} onPost={handlePost} />
       )}

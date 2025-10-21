@@ -1,79 +1,182 @@
 "use client";
 
-import { useState } from "react";
-import { X, Image as ImageIcon, Smile } from "lucide-react";
-import Button from "@/components/ui/Button";
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import { Image as ImageIcon, Video, X } from "lucide-react";
+import { useUser } from "@/hooks/useUser";
+import { useAuth } from "@/hooks/useAuth";
 
 interface PostModalProps {
   onClose: () => void;
-  onPost: (content: string, mediaUrls?: string[]) => void;
+  onPost: (newPost:{content: string, mediaUrls?: string[] }) => void;
 }
 
 export default function PostModal({ onClose, onPost }: PostModalProps) {
   const [content, setContent] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
+  const [preview, setPreview] = useState<string | null>(null);
 
-  const handleSubmit = () => {
-    if (!content.trim() && mediaUrls.length === 0) return;
-    onPost(content, mediaUrls);
+   const { userId, loading: authLoading } = useAuth();
+
+   const isUserIdReady = typeof userId === 'number';
+  const { user, error: userError } = useUser(isUserIdReady ? userId : 0);
+
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, []);
+
+   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) {
+       setFile(selectedFile);
+    setPreview(URL.createObjectURL(selectedFile));
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!content.trim()) return;
+
+    let uploadedUrl: string | undefined;
+
+    if (file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      try {
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        uploadedUrl = data.url;
+      } catch (error) {
+        console.error("Upload failed:", error);
+      }
+    }
+
+    const newPost = {
+      content,
+      mediaUrls: uploadedUrl ? [uploadedUrl] : [],
+    };
+
+    onPost(newPost);
     setContent("");
+    setFile(null);
     setMediaUrls([]);
+    setPreview(null);
     onClose();
   };
 
+    if (authLoading || !isUserIdReady || userError) {
+    return (
+      <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+        <p className="text-white">Loading...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+        <p className="text-white">User not found or not logged in.</p>
+      </div>
+    );
+  }
+
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg relative p-6">
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 transition"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {/* Header */}
-        <h2 className="text-xl font-bold text-gray-900 mb-4">
-          Create Post
-        </h2>
-
-        {/* Content area */}
-        <div className="flex items-start gap-3">
-          {/* Avatar */}
-          <img
-            src="/default-avatar.png"
-            alt="User Avatar"
-            className="w-10 h-10 rounded-full object-cover border"
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="bg-white/90  rounded-2xl shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto p-4">
+        <div className="flex items-center space-x-3 mb-4 sticky top-0 bg-white/90  z-10">
+          <Image
+            src={user.avatar ?? '/images/default-avatar.png'} 
+            alt={user.username ?? 'User'}
+            width={40}
+            height={40}
+            className="rounded-full"
           />
+          <div>
+            <p className="font-semibold text-gray-900 ">
+              {user.username}
+            </p>
+            <p className="text-xs text-gray-500">Public</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="ml-auto text-gray-400 hover:text-gray-600 "
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
-          {/* Input area */}
-          <div className="flex-1">
-            <textarea
-              placeholder="What's on your mind?"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="w-full min-h-[100px] resize-none border-1 border-gray-200 bg-transparent text-gray-900  placeholder-gray-400 focus:outline-none text-[15px] p-3"
-            />
+        {/* Input area */}
+        <textarea
+          placeholder="What's on your mind"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          className="w-full p-3 border border-gray-200  rounded-lg mb-3 bg-transparent focus:outline-none resize-none text-gray-900  placeholder-gray-400 "
+        />
+
+        {/* Preview */}
+        {preview && (
+          <div className="mb-3">
+            {file?.type.startsWith("video/") ? (
+              <video src={preview} controls className="w-full rounded-lg" />
+            ) : (
+              <Image
+                src={preview}
+                alt="Preview"
+                width={500}
+                height={500}
+                unoptimized
+                className="w-full rounded-lg object-cover"
+              />
+            )}
+          </div>
+        )}
+
+        {/* Add media */}
+        <div className="flex items-center justify-between border border-gray-200  rounded-lg px-3 py-2 mb-4 bg-transparent">
+          <p className="text-sm text-gray-500">Add to your post</p>
+          <div className="flex space-x-4">
+            <label className="cursor-pointer text-sky-600 hover:text-sky-800">
+              <ImageIcon className="w-5 h-5" />
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+            </label>
+            <label className="cursor-pointer text-sky-600 hover:text-sky-800">
+              <Video className="w-5 h-5" />
+              <input
+                type="file"
+                accept="video/*"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+            </label>
           </div>
         </div>
 
-        {/* Media upload / feeling icons */}
-        <div className="flex items-center justify-between mt-4 border-t border-gray-200 pt-3">
-          <div className="flex items-center gap-4 text-gray-500">
-            <button className="hover:text-sky-600 transition" title="Add Photo">
-              <ImageIcon className="w-5 h-5" />
-            </button>
-            <button className="hover:text-yellow-500 transition" title="Add Feeling">
-              <Smile className="w-5 h-5" />
-            </button>
-          </div>
-
-          <Button
+        {/* Buttons */}
+        <div className="flex space-x-2">
+          <button
+            onClick={onClose}
+            className="flex-1 !bg-gray-200  hover:bg-gray-300  text-gray-700  font-semibold py-2 rounded-lg cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
             onClick={handleSubmit}
-            className="!bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-full px-5 py-2"
+            className="flex-1 !bg-sky-700 hover:bg-sky-600 text-white font-semibold py-2 rounded-lg cursor-pointer"
           >
             Post
-          </Button>
+          </button>
         </div>
       </div>
     </div>
