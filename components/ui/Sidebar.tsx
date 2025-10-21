@@ -20,7 +20,7 @@ export default function Sidebar({ onCompose }: Props) {
   ];
 
   return (
-    <aside className="sm:flex flex-col w-60 h-screen fixed left-0 top-0 border-r dark:border-gray-800 bg-white px-4 py-6">
+    <aside className="sm:flex flex-col w-60 h-screen fixed left-0 top-0 border-r border-gray-200 bg-white px-4 py-6">
       <Link
         href="/feed"
         className="text-2xl font-bold text-sky-500 mb-6 focus:outline-none"
@@ -37,8 +37,8 @@ export default function Sidebar({ onCompose }: Props) {
               href={href}
               className={`flex items-center space-x-3 px-3 py-2 rounded-xl focus:outline-none ${
                 active
-                  ? "bg-sky-100 text-sky-600 dark:bg-sky-800 dark:text-white"
-                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                  ? "bg-sky-100 text-sky-600"
+                  : "text-gray-700 hover:bg-gray-100"
               }`}
             >
               <Icon className="w-6 h-6" />
@@ -51,7 +51,7 @@ export default function Sidebar({ onCompose }: Props) {
       <div className="space-y-2">
         <button
           onClick={() => onCompose?.()}
-          className="w-full flex items-center justify-center bg-sky-700 hover:bg-sky-600 text-white px-4 py-2 rounded-full font-semibold focus:outline-none cursor-pointer"
+          className="w-full flex items-center justify-center !bg-sky-700 hover:bg-sky-600 text-white px-4 py-2 rounded-full font-semibold focus:outline-none cursor-pointer"
         >
           <PlusCircle className="w-5 h-5 mr-2" />
           Post
@@ -59,7 +59,7 @@ export default function Sidebar({ onCompose }: Props) {
 
         <Link
           href="/"
-          className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none"
+          className="w-full flex items-center justify-center px-4 py-2 rounded-full border border-gray-200 text-gray-700 hover:bg-gray-100 focus:outline-none"
         >
           <LogOut className="w-5 h-5 mr-2" />
           Log out

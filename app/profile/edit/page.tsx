@@ -15,6 +15,7 @@ import { useUserStore } from "@/lib/UserStore";
 export default function EditProfilePage() {
   const router = useRouter();
   const { userId, loading: authLoading } = useAuth();
+
   const { user, error } = useUser(userId || 0);
   const { setUser } = useUserStore();
 
