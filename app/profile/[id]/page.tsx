@@ -7,11 +7,17 @@ import ProfileHeader from "@/components/profile/ProfileHeader";
 import UserPosts from "@/components/profile/UserPosts";
 import { useAuth } from "@/hooks/useAuth";
 
-export default function ProfilePage({
-  params,
-}: {
-  params: { id: string };
-}) {
+
+
+export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
+  
+  const resolvedParams = await params;
+
+  return <ProfilePageClient userId={resolvedParams.id} />;
+}
+
+ function ProfilePageClient({userId}: { userId: string }) {
+
   const { userId: currentUserId, loading: authLoading } = useAuth();
   const [userData, setUserData] = useState<any>(null);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -37,27 +43,21 @@ export default function ProfilePage({
           return;
         }
 
-        const response = await fetch(`/api/users/${params.id}`, {
+        const response = await fetch(`/api/users/${userId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
         });
 
-        if (response.ok) {
-          const data = await response.json();
-
-          if (data.success && data.data && data.data.user) {
-            setUserData(data.data.user);
-            setIsFollowing(data.data.isFollowing);
-            setHasConversation(data.data.hasConversation);
-            setPosts(data.data.posts);
-          } else {
-            setError(data.error || 'Failed to load user data');
-          }
+        const data = await response.json();
+         if (response.ok && data.success && data.data?.user) {
+          setUserData(data.data.user);
+          setIsFollowing(data.data.isFollowing);
+          setHasConversation(data.data.hasConversation);
+          setPosts(data.data.posts);
         } else {
-          const errorText = await response.text();
-          setError(`Failed to fetch user: ${response.status} - ${errorText}`);
+          setError(data.error || "Failed to load user data");
         }
       } catch (err) {
         console.error("Profile fetch error:", err);
@@ -68,7 +68,7 @@ export default function ProfilePage({
     };
 
     fetchUserProfile();
-  }, [params.id, authLoading]);
+  }, [userId, authLoading]);
 
   if (authLoading || loading) {
     return (
@@ -137,3 +137,4 @@ export default function ProfilePage({
     </div>
   );
 }
+

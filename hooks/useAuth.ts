@@ -17,8 +17,9 @@ export function useAuth() {
     try {
       const base64 = token.split('.')[1];
       const normalized = base64.replace(/-/g, "+").replace(/_/g, "/");
-      const decoded = JSON.parse(atob(normalized));
-      setUserId(decoded.id);
+      const payload = JSON.parse(atob(normalized));
+      console.log("Decoded token payload:", payload); 
+      setUserId(payload.userId || payload.id || payload.sub || null);
     } catch (error) {
       console.error("Invalid token in localStorage:",error);
       localStorage.removeItem("token");
@@ -30,7 +31,7 @@ export function useAuth() {
  }, []);
 
 
-  // 🔹 Register Function
+
   async function registerUser(data: {name: string,email: string; password: string }) {
     setLoading(true);
     setError(null);
@@ -51,7 +52,7 @@ export function useAuth() {
     }
   }
 
-  // 🔹 Login Function
+  
   async function loginUser(data:{email: string; password: string }){
     setLoading(true);
     setError(null);
@@ -74,7 +75,7 @@ export function useAuth() {
     }
   }
 
-  // 🔹 Logout Function
+
   function logoutUser() {
     apiLogout();
     setSuccess(false);

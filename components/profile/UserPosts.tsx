@@ -10,8 +10,8 @@ interface Post {
   likesCount: number;
   commentsCount: number;
   author?: {
-    username: string;
-    profilePicture?: string | null;
+    name: string;
+    avatar?: string | null;
   } | null;
 }
 
@@ -31,19 +31,19 @@ export default function UserPosts({ posts }: UserPostsProps) {
           >
             <div className="flex items-center space-x-3 mb-2">
               <div className="w-8 h-8 rounded-full bg-sky-500 flex items-center justify-center text-white text-sm overflow-hidden">
-                {post.author?.profilePicture ? (
+                {post.author?.avatar? (
                   <img
-                    src={post.author.profilePicture}
-                    alt={post.author.username}
+                    src={post.author.avatar}
+                    alt={post.author.name}
                     className="w-8 h-8 object-cover"
                   />
                 ) : (
-                  post.author?.username?.[0]?.toUpperCase() || "U"
+                  post.author?.name?.[0]?.toUpperCase() || "U"
                 )}
               </div>
               <div>
                 <p className="font-medium text-gray-800">
-                  {post.author?.username || "Unknown"}
+                  {post.author?.name || "Unknown"}
                 </p>
                 <p className="text-xs text-gray-500">
                   {new Date(post.createdAt).toLocaleDateString()}
