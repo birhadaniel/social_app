@@ -12,48 +12,62 @@ import { useUser } from "@/hooks/useUser";
 import { updateUser } from "@/lib/api";
 import { useUserStore } from "@/lib/UserStore";
 
-export default function EditProfilePage() {
+interface EditProfilePageProps {
+  params: { id: string };
+}
+export default function EditProfilePage({ params }: EditProfilePageProps) {
   const router = useRouter();
   const { userId, loading: authLoading } = useAuth();
+  const { setUser, updateUser: updateStoreUser } = useUserStore();
 
-  const { user, error } = useUser(userId || 0);
-  const { setUser } = useUserStore();
+  const userNumericId = Number(params.id);
+  const { user, error: userError } = useUser(userNumericId);
 
   useEffect(() => {
-    if (user) setUser(user);
+    if (user && typeof user.id === "number") {
+      setUser(user);
+    }
   }, [user, setUser]);
 
+   const isOwnProfile = userId === userNumericId;
+
+  if (authLoading) return <p>Loading authentication...</p>;
+  if (!userId) return <p className="text-red-500">Please log in to edit your profile</p>;
+  if (userError) return <p className="text-red-500">{userError}</p>;
+  if (!user) return <p>Loading user data...</p>;
+  if (!isOwnProfile)
+    return <p className="text-red-500">You can only edit your own profile.</p>;
+
+  const current: EditableUser = {
+    id: user.id,
+    name: user.username,
+    bio: user.bio ?? "",
+    avatar: user.avatar ?? "/images/default-avatar.png",
+  };
+
+
   const handleSave = async (updated: EditableUser) => {
-    if (!userId) {
-      console.error("No valid user ID available");
-      return;
-    }
     try {
-      await updateUser(userId, {
-        username: updated.username,
+      await updateUser(updated.id, {
+        name: updated.name,
         bio: updated.bio,
       });
-      router.push(`/profile/${userId}`);
+
+      updateStoreUser(String(updated.id), {
+        id: updated.id,
+        name: updated.name,
+        bio: updated.bio,
+        avatar: updated.avatar,
+      });
+
+      router.push(`/profile/${updated.id}`);
     } catch (err) {
       console.error("Failed to update profile:", err);
     }
   };
 
-  if (authLoading) return <p>Loading...</p>;
-  if (error) return <p className="text-red-500">{error}</p>;
-
-  if (!user)
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <p>No user data found</p>
-      </div>
-    );
-
-  const current: EditableUser = {
-    id: user.id,
-    username: user.username,
-    bio: user.bio || "",
-    avatar: user.avatar || "/images/default-avatar.png",
+  const handleCancel = () => {
+    router.push(`/profile/${userNumericId}`);
   };
 
   return (
@@ -67,7 +81,7 @@ export default function EditProfilePage() {
           <EditProfileForm
             initial={current}
             onSave={handleSave}
-            onCancel={() => router.back()}
+            onCancel={handleCancel}
           />
         </div>
       </main>

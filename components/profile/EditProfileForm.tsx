@@ -5,14 +5,14 @@ import Image from "next/image";
 
 export interface EditableUser {
   id: number;
-  username: string;
+  name: string;
   bio?: string;
   avatar: string;
 }
 
 interface EditProfileFormProps {
   initial: EditableUser;
-  onSave: (u: EditableUser) => Promise<void>;
+  onSave: (user: EditableUser) => Promise<void> | void;
   onCancel?: () => void;
 }
 
@@ -21,82 +21,93 @@ export default function EditProfileForm({
   onSave,
   onCancel,
 }: EditProfileFormProps) {
-  const [username, setUsername] = useState(initial.username);
+  const [name, setName] = useState(initial.name);
   const [bio, setBio] = useState(initial.bio ?? "");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   const handleSave = async () => {
+    if (!name.trim()) {
+      setError("Name cannot be empty");
+      return;
+    }
     setLoading(true);
-    setMessage(null);
+    setError(null);
+    setSuccess(false);
     try {
-      await onSave({ ...initial, username, bio });
-      setMessage("Profile updated successfully!");
-    } catch (error) {
-      setMessage("Error updating profile.");
+      await onSave({ 
+        id: initial.id,
+        name: name.trim(),
+        bio: bio.trim(),
+        avatar: initial.avatar,
+      });
+      setSuccess(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save profile");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6 max-w-md mx-auto space-y-4 shadow-sm">
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-6 transition-all">
+      <h2 className="text-lg font-semibold text-gray-900">Profile Information</h2>
       <div className="flex items-center gap-4">
-        <Image
-          src={initial.avatar}
-          alt="Avatar"
-          width={72}
-          height={72}
-          className="rounded-full"
-        />
-        <span className="text-sm text-gray-600">Profile photo</span>
+        <div className="relative w-20 h-20">
+          <Image
+            src={initial.avatar || "/images/default-avatar.png"}
+            alt="Profile Avatar"
+            fill
+            className="rounded-full object-cover border border-gray-300"
+          />
+        </div>
+        <span className="text-sm text-gray-500">
+          Profile photo 
+        </span>
       </div>
 
-      <div className="grid gap-2">
-        <label className="text-sm text-gray-600">Username</label>
+      <div className="space-y-1">
+        <label className="text-sm font-medium text-gray-700">Name</label>
         <input
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-sky-500"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:ring-2 focus:ring-sky-500 text-gray-900"
           disabled={loading}
+          placeholder="Enter your Name"
         />
       </div>
 
-      <div className="grid gap-2">
-        <label className="text-sm text-gray-600">Bio</label>
+      <div className="space-y-1">
+        <label className="text-sm font-medium text-gray-700">Bio</label>
         <textarea
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           rows={3}
-          className="border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-sky-500 resize-none"
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:ring-2 focus:ring-sky-500 resize-none text-gray-900"
           disabled={loading}
+          placeholder="Write something about yourself..."
         />
       </div>
 
-      {message && (
-        <p
-          className={`text-sm ${
-            message.includes("successfully") ? "text-green-600" : "text-red-500"
-          }`}
-        >
-          {message}
-        </p>
-      )}
+      {error && <p className="text-red-500 text-sm">{error}</p>}
+      {success && <p className="text-green-600 text-sm">Profile updated successfully!</p>}
 
-      <div className="flex gap-2">
+      <div className="flex gap-3 pt-3">
         <button
           onClick={onCancel}
-          className="flex-1 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold"
+          className="flex-1 px-4 py-2 rounded-lg !bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold transition-colors"
           disabled={loading}
         >
           Cancel
         </button>
         <button
           onClick={handleSave}
-          className="flex-1 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold"
+          className="flex-1 px-4 py-2 rounded-lg !bg-sky-600 hover:bg-sky-500 text-white font-semibold transition-colors disabled:opacity-70"
           disabled={loading}
         >
-          {loading ? "Saving..." : "Save"}
+          {loading ? "Saving..." : "Save Changes"}
         </button>
       </div>
     </div>
