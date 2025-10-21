@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "@/components/ui/Sidebar";
 import BottomNav from "@/components/ui/BottomNav";
 import ProfileHeader from "@/components/profile/ProfileHeader";
@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 export default function ProfilePage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }) {
   const { userId: currentUserId, loading: authLoading } = useAuth();
   const [userData, setUserData] = useState<any>(null);
@@ -20,7 +20,7 @@ export default function ProfilePage({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const resolvedParams = use(params);
+  // const resolvedParams = use(params);
 
   useEffect(() => {
     const fetchUserProfile = async () => {
@@ -37,24 +37,27 @@ export default function ProfilePage({
           return;
         }
 
-        const response = await fetch(`/api/users/${resolvedParams.id}`, {
+        const response = await fetch(`/api/users/${params.id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
         });
 
-        if (!response.ok)
-          throw new Error(`Failed to fetch user: ${response.status}`);
+        if (response.ok) {
+          const data = await response.json();
 
-        const data = await response.json();
-        if (data.success && data.data && data.data.user) {
-          setUserData(data.data.user);
-          setIsFollowing(data.data.isFollowing);
-          setHasConversation(data.data.hasConversation);
-          setPosts(data.data.posts);
+          if (data.success && data.data && data.data.user) {
+            setUserData(data.data.user);
+            setIsFollowing(data.data.isFollowing);
+            setHasConversation(data.data.hasConversation);
+            setPosts(data.data.posts);
+          } else {
+            setError(data.error || 'Failed to load user data');
+          }
         } else {
-          throw new Error(data.error || "Invalid response format");
+          const errorText = await response.text();
+          setError(`Failed to fetch user: ${response.status} - ${errorText}`);
         }
       } catch (err) {
         console.error("Profile fetch error:", err);
@@ -65,7 +68,7 @@ export default function ProfilePage({
     };
 
     fetchUserProfile();
-  }, [resolvedParams.id, authLoading]);
+  }, [params.id, authLoading]);
 
   if (authLoading || loading) {
     return (
@@ -80,7 +83,7 @@ export default function ProfilePage({
     );
   }
 
-  if (error)
+  if (error){
     return (
       <div className="flex justify-center items-center min-h-screen">
         <div className="text-center">
@@ -90,13 +93,14 @@ export default function ProfilePage({
           <p className="text-gray-600 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="px-4 py-2 !bg-blue-600 text-white rounded hover:bg-blue-700"
           >
             Try Again
           </button>
         </div>
       </div>
     );
+  }
 
   if (!userData){
     return (
